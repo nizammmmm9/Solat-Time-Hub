@@ -1,12 +1,14 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { WaktuSolat } from "@/pages/WaktuSolat";
 import { DoaPage } from "@/pages/DoaPage";
+import { SahabatPage } from "@/pages/SahabatPage";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={WaktuSolat} />
       <Route path="/doa" component={DoaPage} />
+      <Route path="/sahabat" component={SahabatPage} />
     </Switch>
   );
 }

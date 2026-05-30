@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { usePrayerTimes, formatUnixTime } from "@/hooks/usePrayerTimes";
 import { useSound } from "@/hooks/useSound";
+import { useAdhan } from "@/hooks/useAdhan";
 import { useTheme } from "@/hooks/useTheme";
 import { AppHeader } from "@/components/AppHeader";
 import { PageNav } from "@/components/PageNav";
 import { ZoneModal } from "@/components/ZoneModal";
 import { Toast } from "@/components/Toast";
+import { AdhanToast } from "@/components/AdhanToast";
 import { ZIKIR_DATABASE } from "@/data/zikir";
 import { getZoneInfo } from "@/data/zones";
 
@@ -19,10 +21,13 @@ export function WaktuSolat() {
   const [zone, setZone] = useState(getDefaultZone);
   const [modalOpen, setModalOpen] = useState(false);
   const [toast, setToast] = useState<ToastData>(null);
+  const [adhanPrayerName, setAdhanPrayerName] = useState<string | null>(null);
   const [zikirIdx, setZikirIdx] = useState(() => Math.floor(Math.random() * ZIKIR_DATABASE.length));
   const lastZikirRef = useRef(zikirIdx);
+
   const { isDark, toggleTheme } = useTheme();
   const { soundEnabled, toggleSound } = useSound();
+  const { adhanEnabled, isPlaying, toggleAdhan, playAdhan, stopAdhan } = useAdhan();
 
   const prayer = usePrayerTimes(zone);
 
@@ -30,12 +35,20 @@ export function WaktuSolat() {
     prayer.setOnPrayerChange((name, zoneCode) => {
       const info = getZoneInfo(zoneCode);
       const loc = info ? info.daerah : zoneCode;
-      setToast({
-        title: "Waktu Solat Bermula",
-        body: `Waktu <strong>${name}</strong> telah masuk bagi kawasan <strong>${loc}</strong>.`,
-      });
+
+      // Play adhan when prayer time begins
+      if (adhanEnabled) {
+        playAdhan();
+        setAdhanPrayerName(name);
+      } else {
+        // Regular toast notification
+        setToast({
+          title: "Waktu Solat Bermula",
+          body: `Waktu <strong>${name}</strong> telah masuk bagi kawasan <strong>${loc}</strong>.`,
+        });
+      }
     });
-  }, []);
+  }, [adhanEnabled]);
 
   const handleSaveZone = (newZone: string) => {
     setZone(newZone);
@@ -76,11 +89,22 @@ export function WaktuSolat() {
             const info = getZoneInfo(zone);
             setToast({
               title: "Notifikasi Diaktifkan",
-              body: `Notifikasi suara dan pop-up telah berjaya diaktifkan bagi zon <strong>${info ? info.daerah : zone}</strong>.`,
+              body: `Notifikasi suara telah diaktifkan bagi zon <strong>${info ? info.daerah : zone}</strong>.`,
             });
           }
         }}
         onOpenZoneModal={() => setModalOpen(true)}
+        adhanEnabled={adhanEnabled}
+        onToggleAdhan={() => {
+          toggleAdhan();
+          setToast({
+            title: adhanEnabled ? "Azan Dimatikan" : "Azan Diaktifkan",
+            body: adhanEnabled
+              ? "Bunyi azan tidak akan dimainkan apabila masuk waktu solat."
+              : "Bunyi azan akan dimainkan secara automatik apabila masuk waktu solat.",
+          });
+        }}
+        adhanPlaying={isPlaying}
       />
 
       <PageNav />
@@ -97,7 +121,9 @@ export function WaktuSolat() {
 
           <div className="countdown-container">
             <p className="countdown-label">{prayer.nextPrayerLabel}</p>
-            <div className="countdown-timer">{prayer.countdown}</div>
+            <div className={`countdown-timer${prayer.countdown === "00:00:00" ? " countdown-zero" : ""}`}>
+              {prayer.countdown}
+            </div>
             <p className="countdown-sub">{prayer.nextPrayerSub}</p>
           </div>
 
@@ -105,8 +131,7 @@ export function WaktuSolat() {
             <div className="date-card">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="date-icon">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                <line x1="16" y1="2" x2="16" y2="6"/>
-                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
                 <line x1="3" y1="10" x2="21" y2="10"/>
               </svg>
               <span>{prayer.gregorianDate}</span>
@@ -114,7 +139,7 @@ export function WaktuSolat() {
             <div className="date-divider" />
             <div className="date-card">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="date-icon">
-                <path d="M12 3a9 9 0 0 0-9 9c0 1.25.26 2.44.73 3.52L3 21l5.48-.73A9 9 0 1 0 12 3z"/>
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
               </svg>
               <span>{prayer.hijriDate}</span>
             </div>
@@ -207,6 +232,12 @@ export function WaktuSolat() {
       />
 
       <Toast toast={toast} onClose={() => setToast(null)} />
+
+      <AdhanToast
+        prayerName={adhanPrayerName}
+        onStop={() => { stopAdhan(); }}
+        onClose={() => setAdhanPrayerName(null)}
+      />
     </div>
   );
 }
