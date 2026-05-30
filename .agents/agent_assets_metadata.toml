@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "WqaXB4kRMgkukEIEYXHc2"
+uri = "file://waktu-solat-app.tar.gz"
+type = "unspecified"
+title = "Waktu Solat Malaysia — Kod Sumber"
