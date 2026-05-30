@@ -903,6 +903,203 @@ img { max-width: 100%; }
   display: flex; justify-content: flex-end; flex-shrink: 0;
 }
 
+/* ===== Qibla Page ===== */
+.qibla-wrapper {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 20px; padding: 20px 16px 28px;
+}
+
+.qibla-status-card {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px; padding: 32px 24px; text-align: center;
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-card); width: 100%; max-width: 420px;
+  color: var(--text-secondary); font-size: 0.9rem;
+}
+.qibla-status-card.error-state { border-color: rgba(220, 60, 60, 0.3); }
+.qibla-error-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: rgba(220, 60, 60, 0.08); color: #dc3c3c;
+  display: flex; align-items: center; justify-content: center;
+}
+.qibla-error-icon svg { width: 26px; height: 26px; }
+.qibla-status-card h4 { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+
+.qibla-permission-card {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px; padding: 32px 24px; text-align: center;
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  border: 1.5px solid rgba(201, 146, 42, 0.3); width: 100%; max-width: 420px;
+  position: relative; overflow: hidden;
+}
+.qibla-permission-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 0%, rgba(201, 146, 42, 0.07) 0%, transparent 70%);
+}
+.qibla-permission-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(201, 146, 42, 0.15) 0%, rgba(45, 122, 74, 0.08) 100%);
+  color: var(--accent-gold); display: flex; align-items: center; justify-content: center;
+}
+.qibla-permission-icon svg { width: 28px; height: 28px; }
+.qibla-permission-card h4 { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+.qibla-permission-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.65; max-width: 300px; }
+.qibla-permission-btn { width: 100%; justify-content: center; margin-top: 4px; }
+
+/* Info strip */
+.qibla-info-strip {
+  display: flex; align-items: stretch; gap: 0;
+  background: var(--bg-card); border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-md); overflow: hidden;
+  width: 100%; max-width: 480px;
+}
+.qibla-info-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 4px; padding: 14px 12px; text-align: center;
+}
+.qibla-info-label { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.qibla-info-value {
+  font-size: 1.05rem; font-weight: 800; color: var(--text-primary);
+  display: flex; align-items: center; gap: 6px;
+}
+.qibla-dir-label {
+  font-size: 0.72rem; font-weight: 700; padding: 2px 7px;
+  border-radius: 999px; background: rgba(201, 146, 42, 0.12);
+  color: var(--accent-gold-dark); border: 1px solid rgba(201, 146, 42, 0.25);
+}
+.dark-theme .qibla-dir-label { color: var(--accent-gold-light); }
+.qibla-info-divider { width: 1px; background: var(--border-color); margin: 10px 0; }
+
+/* Compass */
+.qibla-compass-area {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  width: 100%;
+}
+.qibla-compass-ring {
+  position: relative; width: clamp(260px, 72vw, 340px); height: clamp(260px, 72vw, 340px);
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--border-card);
+  box-shadow: var(--shadow-md), inset 0 2px 8px rgba(0,0,0,0.06);
+  transition: border-color 0.4s;
+}
+.qibla-compass-ring.calibrated {
+  border-color: rgba(201, 146, 42, 0.45);
+  box-shadow: var(--shadow-md), 0 0 32px rgba(201, 146, 42, 0.14), inset 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* Tick marks */
+.compass-ticks { position: absolute; inset: 0; border-radius: 50%; }
+.compass-tick {
+  position: absolute; left: 50%; bottom: 50%;
+  width: 1.5px; height: 6px; background: var(--border-color);
+  transform-origin: bottom center;
+  margin-left: -0.75px;
+}
+.compass-tick.minor { height: 8px; background: var(--text-muted); opacity: 0.4; }
+.compass-tick.major { height: 12px; width: 2px; background: var(--text-secondary); opacity: 0.7; margin-left: -1px; }
+
+/* Cardinals */
+.compass-cardinal {
+  position: absolute; top: 10px; left: 50%;
+  transform-origin: 0 calc(clamp(260px, 72vw, 340px) / 2 - 10px);
+  font-size: 0.78rem; font-weight: 800; color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; margin-left: -14px;
+  letter-spacing: 0;
+}
+.compass-cardinal.north { color: var(--accent-primary); }
+
+/* Inner compass face */
+.compass-face {
+  position: absolute; inset: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+  border: 1px solid var(--border-color);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+/* Needle */
+.qibla-needle-wrap {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.qibla-needle {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  height: 100%; gap: 0; pointer-events: none;
+}
+.kaabah-icon {
+  width: 28px; height: 28px; color: var(--accent-gold);
+  filter: drop-shadow(0 2px 8px rgba(201, 146, 42, 0.6));
+  flex-shrink: 0; margin-top: 12px;
+}
+.kaabah-icon svg { width: 28px; height: 28px; }
+.needle-body-top {
+  width: 6px; flex: 1;
+  background: linear-gradient(180deg, var(--accent-gold) 0%, rgba(201, 146, 42, 0.6) 100%);
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 0 8px rgba(201, 146, 42, 0.4);
+}
+.needle-center-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--bg-secondary); border: 2.5px solid var(--accent-gold);
+  flex-shrink: 0; z-index: 2;
+  box-shadow: 0 0 10px rgba(201, 146, 42, 0.3);
+}
+.needle-body-bottom {
+  width: 6px; flex: 1;
+  background: linear-gradient(180deg, rgba(180, 180, 180, 0.4) 0%, var(--text-muted) 100%);
+  border-radius: 0 0 3px 3px; opacity: 0.5;
+}
+
+/* Status pill */
+.compass-status-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card); color: var(--text-muted);
+}
+.compass-status-pill.active {
+  border-color: rgba(201, 146, 42, 0.4);
+  background: rgba(201, 146, 42, 0.07);
+  color: var(--accent-gold-dark);
+}
+.dark-theme .compass-status-pill.active { color: var(--accent-gold-light); }
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-muted); flex-shrink: 0;
+}
+.status-dot.live {
+  background: var(--accent-gold);
+  box-shadow: 0 0 6px rgba(201, 146, 42, 0.8);
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.qibla-instruction {
+  font-size: 0.84rem; color: var(--text-secondary); text-align: center;
+  line-height: 1.65; max-width: 320px;
+}
+.qibla-instruction strong { color: var(--accent-gold-dark); font-weight: 800; }
+.dark-theme .qibla-instruction strong { color: var(--accent-gold-light); }
+
+/* Tips */
+.qibla-tips {
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-width: 480px;
+  background: var(--bg-card); border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-md); padding: 16px;
+}
+.qibla-tip-item {
+  display: flex; align-items: flex-start; gap: 10px; font-size: 0.82rem;
+  color: var(--text-secondary); line-height: 1.6;
+}
+.qibla-tip-item span { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
 /* ===== Responsive ===== */
 @media (max-width: 560px) {
   .app-header { padding: 0 12px; }
