@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koleksi Doa - Waktu Solat Malaysia</title>
+    <meta name="description" content="Himpunan doa pilihan daripada Al-Quran dan As-Sunnah untuk diamalkan dalam kehidupan seharian.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ── Page Hero ── */
+        .doa-hero {
+            position: relative;
+            border-radius: var(--radius-lg);
+            background: var(--gradient-hero);
+            color: #ffffff;
+            padding: 36px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .doa-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 80% 20%, rgba(197,160,69,0.18) 0%, transparent 55%),
+                radial-gradient(circle at 10% 80%, rgba(16,143,123,0.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .doa-hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .doa-hero-badge {
+            display: inline-block;
+            background: rgba(197, 160, 69, 0.2);
+            color: var(--accent-gold);
+            border: 1px solid rgba(197, 160, 69, 0.35);
+            padding: 3px 14px;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .doa-hero h2 {
+            font-family: var(--font-heading);
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .doa-hero p {
+            font-size: 0.9rem;
+            opacity: 0.78;
+            max-width: 480px;
+            line-height: 1.6;
+        }
+
+        /* ── Controls ── */
+        .controls-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Search */
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+
+        .search-clear:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .search-clear.visible {
+            display: flex;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: var(--radius-md);
+            padding: 13px 44px 13px 46px;
+            font-family: var(--font-body);
+            font-size: 0.93rem;
+            font-weight: 500;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-emerald);
+            box-shadow: 0 0 0 3px rgba(16, 143, 123, 0.12);
+        }
+
+        .search-input:focus ~ .search-icon,
+        .search-wrapper:focus-within .search-icon {
+            color: var(--accent-emerald);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Category Tabs */
+        .cat-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cat-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+        }
+
+        .cat-tab:hover:not(.active) {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .cat-tab.active {
+            background: var(--accent-emerald);
+            border-color: var(--accent-emerald);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(16, 143, 123, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .cat-tab.active.pagi-tab   { background: var(--accent-gold);   border-color: var(--accent-gold);   box-shadow: 0 4px 14px rgba(197,160,69,0.28); }
+        .cat-tab.active.lindung-tab { background: var(--accent-emerald); border-color: var(--accent-emerald); }
+        .cat-tab.active.rezeki-tab  { background: #7c3aed;              border-color: #7c3aed;              box-shadow: 0 4px 14px rgba(124,58,237,0.25); }
+
+        body.dark-theme .cat-tab.active.rezeki-tab { background: #8b5cf6; border-color: #8b5cf6; }
+
+        .tab-count {
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(255,255,255,0.22);
+            padding: 1px 7px;
+            border-radius: 50px;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .cat-tab:not(.active) .tab-count {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+
+        /* Results info */
+        .results-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .results-count {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* ── Doa Grid ── */
+        .doa-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 560px) {
+            .doa-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 860px) {
+            .doa-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* ── Doa Card ── */
+        .doa-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                        box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.25s ease;
+            animation: cardIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .doa-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Top accent strip by category */
+        .doa-card-strip {
+            height: 3px;
+            flex-shrink: 0;
+        }
+
+        .strip-pagi      { background: linear-gradient(90deg, var(--accent-gold), #e8c96a); }
+        .strip-lindung   { background: linear-gradient(90deg, var(--accent-emerald), #19d4b8); }
+        .strip-rezeki    { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+
+        body.dark-theme .strip-rezeki { background: linear-gradient(90deg, #8b5cf6, #c084fc); }
+
+        .doa-card-body {
+            padding: 20px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        /* Card header */
+        .doa-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .doa-title {
+            font-family: var(--font-heading);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.35;
+            flex: 1;
+        }
+
+        .doa-cat-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            padding: 3px 9px;
+            border-radius: 50px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .badge-pagi    { background: rgba(197,160,69,0.14); color: var(--accent-gold);   border: 1px solid rgba(197,160,69,0.25); }
+        .badge-lindung { background: var(--accent-emerald-light); color: var(--accent-emerald); border: 1px solid rgba(16,143,123,0.2); }
+        .badge-rezeki  { background: rgba(124,58,237,0.1); color: #7c3aed; border: 1px solid rgba(124,58,237,0.2); }
+
+        body.dark-theme .badge-rezeki { background: rgba(139,92,246,0.15); color: #a78bfa; border-color: rgba(139,92,246,0.25); }
+
+        /* Arabic text */
+        .doa-arabic {
+            font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+            font-size: 1.55rem;
+            font-weight: 400;
+            line-height: 2.1;
+            direction: rtl;
+            text-align: right;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            letter-spacing: 0.01em;
+        }
+
+        /* Transliteration + Meaning */
+        .doa-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detail-block {}
+
+        .detail-label {
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-emerald);
+            margin-bottom: 4px;
+        }
+
+        .doa-transliteration {
+            font-size: 0.83rem;
+            font-style: italic;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+
+        .doa-meaning {
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            font-weight: 500;
+            line-height: 1.7;
+        }
+
+        /* Search highlight */
+        mark {
+            background: rgba(197, 160, 69, 0.32);
+            color: inherit;
+            border-radius: 2px;
+            padding: 0 2px;
+        }
+
+        /* ── Empty State ── */
+        .empty-state {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 64px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            gap: 14px;
+        }
+
+        .empty-state-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .empty-state-icon svg { width: 28px; height: 28px; }
+
+        .empty-state h4 {
+            font-family: var(--font-heading);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .empty-state p {
+            font-size: 0.87rem;
+            color: var(--text-secondary);
+            max-width: 320px;
+            line-height: 1.6;
+        }
+
+        /* Stagger card animation delays */
+        .doa-card:nth-child(1) { animation-delay: 0.03s; }
+        .doa-card:nth-child(2) { animation-delay: 0.06s; }
+        .doa-card:nth-child(3) { animation-delay: 0.09s; }
+        .doa-card:nth-child(4) { animation-delay: 0.12s; }
+        .doa-card:nth-child(5) { animation-delay: 0.15s; }
+        .doa-card:nth-child(6) { animation-delay: 0.18s; }
+        .doa-card:nth-child(n+7) { animation-delay: 0.21s; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M9 7h7M9 11h7M9 15h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                </svg>
+                <div class="logo-text">
+                    <h1>Koleksi Doa</h1>
+                    <p>Lifestyle Muslim</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="icon-btn" aria-label="Tukar Tema">
+                    <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Page Navigation -->
+        <nav class="page-nav" aria-label="Navigasi utama">
+            <a href="index.html" class="page-nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Waktu Solat
+            </a>
+            <div class="page-nav-divider"></div>
+            <a href="doa.html" class="page-nav-link active" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                Koleksi Doa
+            </a>
+        </nav>
+
+        <!-- Hero Banner -->
+        <section class="doa-hero">
+            <div class="doa-hero-content">
+                <div class="doa-hero-badge">Panduan Spiritual</div>
+                <h2>Koleksi Doa</h2>
+                <p>Himpunan doa pilihan daripada Al-Quran dan As-Sunnah untuk diamalkan dalam kehidupan seharian.</p>
+            </div>
+        </section>
+
+        <!-- Controls -->
+        <div class="controls-section">
+            <!-- Search Bar -->
+            <div class="search-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    type="search"
+                    id="search-input"
+                    class="search-input"
+                    placeholder="Cari tajuk, transliterasi, atau makna doa..."
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <button class="search-clear" id="search-clear" aria-label="Padam carian">&times;</button>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="cat-tabs" id="cat-tabs" role="tablist">
+                <button class="cat-tab active" data-cat="all" role="tab" aria-selected="true">
+                    Semua
+                    <span class="tab-count" id="cnt-all">0</span>
+                </button>
+                <button class="cat-tab pagi-tab" data-cat="Pagi & Petang" role="tab" aria-selected="false">
+                    Pagi &amp; Petang
+                    <span class="tab-count" id="cnt-pagi">0</span>
+                </button>
+                <button class="cat-tab lindung-tab" data-cat="Perlindungan" role="tab" aria-selected="false">
+                    Perlindungan
+                    <span class="tab-count" id="cnt-lindung">0</span>
+                </button>
+                <button class="cat-tab rezeki-tab" data-cat="Rezeki" role="tab" aria-selected="false">
+                    Rezeki
+                    <span class="tab-count" id="cnt-rezeki">0</span>
+                </button>
+            </div>
+
+            <!-- Results Bar -->
+            <div class="results-bar">
+                <span class="results-count" id="results-count"></span>
+            </div>
+        </div>
+
+        <!-- Doa Grid -->
+        <div class="doa-grid" id="doa-grid" role="list"></div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Rujukan daripada <strong>Al-Quran & As-Sunnah</strong>. Sahih Bukhari, Muslim & riwayat muktabar.</p>
+            <p class="copyright">&copy; 2026 Aplikasi Waktu Solat Moden. Direka dengan penuh dedikasi.</p>
+        </footer>
+
+    </div><!-- /.app-container -->
+
+    <script>
+    /* ================================================================
+       DOA DATABASE
+       ================================================================ */
+    const DOA_DB = [
+        /* ── Pagi & Petang ──────────────────────────────────── */
+        {
+            id: 1, category: 'Pagi & Petang',
+            title: 'Doa Bangun Tidur',
+            arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
+            trans: "Alhamdulillahil-lazi ahyaanaa ba'da maa amaatanaa wa ilayhin-nushuur",
+            meaning: 'Segala puji bagi Allah yang menghidupkan kami setelah Dia mematikan kami (menidurkan kami), dan kepada-Nya kami akan dibangkitkan.'
+        },
+        {
+            id: 2, category: 'Pagi & Petang',
+            title: 'Doa Masuk Bilik Air',
+            arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
+            trans: "Allahumma innii a'uudzubika minal khubutsi wal khabaa-its",
+            meaning: 'Ya Allah, sesungguhnya aku berlindung kepada-Mu daripada syaitan jantan dan syaitan betina.'
+        },
+        {
+            id: 3, category: 'Pagi & Petang',
+            title: 'Doa Keluar Bilik Air',
+            arabic: 'غُفْرَانَكَ',
+            trans: 'Ghufraanaka',
+            meaning: 'Aku memohon keampunan-Mu, Ya Allah.'
+        },
+        {
+            id: 4, category: 'Pagi & Petang',
+            title: 'Doa Keluar Rumah',
+            arabic: 'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+            trans: "Bismillaahi tawakkaltu 'alallahi laa hawla wa laa quwwata illaa billaah",
+            meaning: 'Dengan nama Allah, aku bertawakkal kepada Allah. Tiada daya dan kekuatan melainkan dengan pertolongan Allah.'
+        },
+        {
+            id: 5, category: 'Pagi & Petang',
+            title: 'Doa Masuk Rumah',
+            arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلِجِ وَخَيْرَ الْمَخْرَجِ، بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا',
+            trans: "Allahumma innii as-aluka khayral mawliji wa khayral makhraj. Bismillaahi walajnaa, wa bismillaahi kharajnaa, wa 'alallahi rabbinaa tawakkalnaa",
+            meaning: 'Ya Allah, aku memohon kepada-Mu kebaikan tempat masuk dan kebaikan tempat keluar. Dengan nama Allah kami masuk, dengan nama Allah kami keluar, dan kepada Allah Tuhan kami kami bertawakkal.'
+        },
+        {
+            id: 6, category: 'Pagi & Petang',
+            title: 'Doa Sebelum Makan',
+            arabic: 'بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ',
+            trans: "Bismillaahi wa 'alaa barakatillaah",
+            meaning: 'Dengan nama Allah dan atas keberkatan Allah kami makan ini.'
+        },
+        {
+            id: 7, category: 'Pagi & Petang',
+            title: 'Doa Selepas Makan',
+            arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ',
+            trans: "Alhamdulillahil-lazi at'amanaa wa saqaanaa wa ja'alanaa muslimiin",
+            meaning: 'Segala puji bagi Allah yang telah memberi kami makan dan minum serta menjadikan kami orang Islam.'
+        },
+        {
+            id: 8, category: 'Pagi & Petang',
+            title: 'Wirid Pagi',
+            arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+            trans: "Asbahnaa wa asbahal mulku lillaah, walhamdulillaah, laa ilaaha illallaahu wahdahu laa syariika lah",
+            meaning: 'Kami memasuki pagi dan seluruh kerajaan milik Allah. Segala puji bagi Allah. Tiada tuhan melainkan Allah Yang Maha Esa, tiada sekutu bagi-Nya.'
+        },
+        {
+            id: 9, category: 'Pagi & Petang',
+            title: 'Wirid Petang',
+            arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+            trans: "Amsaynaa wa amsal mulku lillaah, walhamdulillaah, laa ilaaha illallaahu wahdahu laa syariika lah",
+            meaning: 'Kami memasuki petang dan seluruh kerajaan milik Allah. Segala puji bagi Allah. Tiada tuhan melainkan Allah Yang Maha Esa, tiada sekutu bagi-Nya.'
+        },
+
+        /* ── Perlindungan ───────────────────────────────────── */
+        {
+            id: 10, category: 'Perlindungan',
+            title: 'Ayat Kursi',
+            arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ',
+            trans: "Allaahu laa ilaaha illaa huwal hayyul qayyuum, laa ta'khuzhuhu sinatuw wa laa nawm, lahuu maa fis-samaawaati wa maa fil-ardh",
+            meaning: 'Allah, tiada tuhan melainkan Dia. Yang Maha Hidup dan terus-menerus mengurus makhluk-Nya. Tidak mengantuk dan tidak tidur. Milik-Nya semua yang ada di langit dan di bumi. (Al-Baqarah: 255)'
+        },
+        {
+            id: 11, category: 'Perlindungan',
+            title: 'Doa Sebelum Tidur',
+            arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+            trans: 'Bismikallahumma amuutu wa ahyaa',
+            meaning: 'Dengan nama-Mu ya Allah, aku mati (tidur) dan aku hidup (bangun).'
+        },
+        {
+            id: 12, category: 'Perlindungan',
+            title: 'Doa Perlindungan Menyeluruh',
+            arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ وَالْعَجْزِ وَالْكَسَلِ وَالْبُخْلِ وَالْجُبْنِ وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
+            trans: "Allahumma innii a'uudzubika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dhala'id-dayni wa ghalabatir-rijaal",
+            meaning: 'Ya Allah, aku berlindung kepada-Mu daripada kesedihan dan dukacita, kelemahan dan kemalasan, sifat kikir dan penakut, serta tekanan hutang dan penindasan manusia.'
+        },
+        {
+            id: 13, category: 'Perlindungan',
+            title: 'Doa Perlindungan dari Syaitan',
+            arabic: 'أَعُوذُ بِاللَّهِ السَّمِيعِ الْعَلِيمِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
+            trans: "A'uudzubillaahis-samii'il 'aliimi minasy-syaythaanir rajiim",
+            meaning: 'Aku berlindung dengan Allah Yang Maha Mendengar lagi Maha Mengetahui daripada syaitan yang direjam.'
+        },
+        {
+            id: 14, category: 'Perlindungan',
+            title: 'Doa Perlindungan Anak-anak',
+            arabic: 'أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
+            trans: "U'iidzukumaa bikalimaatillaahit-taammati min kulli syaythaanin wa haammah, wa min kulli 'aynin laammah",
+            meaning: 'Aku memohon perlindungan untuk kamu berdua dengan kalimat-kalimat Allah yang sempurna, daripada setiap syaitan, haiwan berbisa, dan setiap mata yang menyebabkan penyakit (hasad dengki).'
+        },
+        {
+            id: 15, category: 'Perlindungan',
+            title: 'Doa Nabi Yunus (Ketika Kesusahan)',
+            arabic: 'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
+            trans: "Laa ilaaha illaa anta subhaanaka innii kuntu minaz-zhaalimiin",
+            meaning: 'Tiada Tuhan selain Engkau. Maha Suci Engkau. Sesungguhnya aku termasuk dalam kalangan orang yang zalim. (Al-Anbiya: 87 — Doa Nabi Yunus AS di dalam perut ikan nun.)'
+        },
+        {
+            id: 16, category: 'Perlindungan',
+            title: 'Doa Ketika Rasa Takut',
+            arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
+            trans: "Hasbunallaahu wa ni'mal wakiil",
+            meaning: 'Cukuplah Allah bagi kami sebagai penolong, dan Dia adalah sebaik-baik pengurus (pelindung). (Al-Imran: 173 — Doa para sahabat ketika menghadapi musuh yang besar.)'
+        },
+
+        /* ── Rezeki ─────────────────────────────────────────── */
+        {
+            id: 17, category: 'Rezeki',
+            title: 'Doa Mohon Rezeki Halal',
+            arabic: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
+            trans: "Allahummak-finii bihalaalika 'an haraamika, wa aghnini bifadhlika 'amman siwaak",
+            meaning: 'Ya Allah, cukupkanlah aku dengan rezeki halal-Mu jauh daripada yang haram, dan kayakanlah aku dengan kemurahan-Mu sehingga tidak memerlukan sesiapapun selain-Mu.'
+        },
+        {
+            id: 18, category: 'Rezeki',
+            title: 'Doa Nabi Musa (Mohon Kemurahan)',
+            arabic: 'رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ',
+            trans: "Rabbi innii limaa anzalta ilayya min khayrin faqiir",
+            meaning: 'Wahai Tuhanku, sesungguhnya aku amat berhajat kepada sebarang kebaikan yang Engkau turunkan kepadaku. (Al-Qasas: 24 — Doa Nabi Musa AS setelah membantu puteri Nabi Syu\'aib.)'
+        },
+        {
+            id: 19, category: 'Rezeki',
+            title: 'Doa Perlindungan dari Kemiskinan',
+            arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ',
+            trans: "Allahumma innii a'uudzubika minal kufri wal faqr, wa a'uudzubika min 'azaabil qabr",
+            meaning: 'Ya Allah, aku berlindung kepada-Mu daripada kekufuran dan kemiskinan, dan aku berlindung kepada-Mu daripada azab kubur.'
+        },
+        {
+            id: 20, category: 'Rezeki',
+            title: 'Doa Syukur atas Nikmat',
+            arabic: 'رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَى وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ',
+            trans: "Rabbi awzi'nii an asykura ni'matakal-latii an'amta 'alayya wa 'alaa waalidayya wa an a'mala saalihan tardhhaah",
+            meaning: 'Wahai Tuhanku, ilhamkanlah aku untuk mensyukuri nikmat-Mu yang Engkau kurniakan kepadaku dan kepada ibu bapaku, dan agar aku dapat beramal soleh yang Engkau redhai. (Al-Ahqaf: 15)'
+        },
+        {
+            id: 21, category: 'Rezeki',
+            title: 'Doa Bebas dari Bebanan Hutang',
+            arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ',
+            trans: "Allahumma innii a'uudzubika minal ma'tsami wal maghram",
+            meaning: 'Ya Allah, aku berlindung kepada-Mu daripada perbuatan dosa dan bebanan hutang.'
+        },
+        {
+            id: 22, category: 'Rezeki',
+            title: 'Doa Kelapangan Urusan',
+            arabic: 'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوا قَوْلِي',
+            trans: "Rabbisy-rah lii sadrii, wa yassir lii amrii, wahlul 'uqdatam mil-lisaanii, yafqahuu qawlii",
+            meaning: 'Wahai Tuhanku, lapangkanlah dadaku, mudahkanlah urusanku, dan lancarkanlah lidahku supaya mereka dapat memahami perkataanku. (Toha: 25-28 — Doa Nabi Musa AS ketika diutus menghadap Firaun.)'
+        }
+    ];
+
+    /* ================================================================
+       STATE
+       ================================================================ */
+    let currentCat   = 'all';
+    let currentQuery = '';
+
+    /* ================================================================
+       HELPERS
+       ================================================================ */
+    function esc(s) {
+        return s
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function highlight(text, q) {
+        if (!q) return esc(text);
+        const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return esc(text).replace(new RegExp(`(${safe})`, 'gi'), '<mark>$1</mark>');
+    }
+
+    function catClass(cat) {
+        if (cat === 'Pagi & Petang')  return 'pagi';
+        if (cat === 'Perlindungan')   return 'lindung';
+        if (cat === 'Rezeki')         return 'rezeki';
+        return '';
+    }
+
+    function stripClass(cat) {
+        const c = catClass(cat);
+        return c ? `strip-${c}` : '';
+    }
+
+    function badgeClass(cat) {
+        const c = catClass(cat);
+        return c ? `badge-${c}` : '';
+    }
+
+    function matchesQuery(doa, q) {
+        if (!q) return true;
+        const lq = q.toLowerCase();
+        return (
+            doa.title.toLowerCase().includes(lq) ||
+            doa.arabic.includes(q) ||
+            doa.trans.toLowerCase().includes(lq) ||
+            doa.meaning.toLowerCase().includes(lq) ||
+            doa.category.toLowerCase().includes(lq)
+        );
+    }
+
+    /* ================================================================
+       RENDER
+       ================================================================ */
+    function render() {
+        const grid = document.getElementById('doa-grid');
+        const info = document.getElementById('results-count');
+        const q    = currentQuery.trim();
+
+        const filtered = DOA_DB.filter(d =>
+            (currentCat === 'all' || d.category === currentCat) && matchesQuery(d, q)
+        );
+
+        /* Update results label */
+        if (q) {
+            info.textContent = `${filtered.length} keputusan untuk "${q}"`;
+        } else if (currentCat !== 'all') {
+            info.textContent = `${filtered.length} doa dalam kategori ini`;
+        } else {
+            info.textContent = `${filtered.length} doa tersenarai`;
+        }
+
+        /* Empty state */
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state" role="status">
+                    <div class="empty-state-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+                    <h4>Tiada Keputusan</h4>
+                    <p>Cuba cari dengan kata kunci lain atau pilih kategori yang berbeza.</p>
+                </div>`;
+            return;
+        }
+
+        /* Cards */
+        grid.innerHTML = filtered.map(doa => {
+            const cc = catClass(doa.category);
+            return `
+            <article class="doa-card" role="listitem" data-id="${doa.id}">
+                <div class="doa-card-strip ${stripClass(doa.category)}"></div>
+                <div class="doa-card-body">
+                    <div class="doa-card-header">
+                        <div class="doa-title">${highlight(doa.title, q)}</div>
+                        <span class="doa-cat-badge ${badgeClass(doa.category)}">${esc(doa.category)}</span>
+                    </div>
+                    <div class="doa-arabic" lang="ar">${esc(doa.arabic)}</div>
+                    <div class="doa-details">
+                        <div class="detail-block">
+                            <div class="detail-label">Transliterasi</div>
+                            <div class="doa-transliteration">${highlight(doa.trans, q)}</div>
+                        </div>
+                        <div class="detail-block">
+                            <div class="detail-label">Maksud</div>
+                            <div class="doa-meaning">${highlight(doa.meaning, q)}</div>
+                        </div>
+                    </div>
+                </div>
+            </article>`;
+        }).join('');
+    }
+
+    /* ================================================================
+       TAB COUNTS
+       ================================================================ */
+    function updateCounts() {
+        const q = currentQuery.trim();
+        const counts = { all: 0, 'Pagi & Petang': 0, Perlindungan: 0, Rezeki: 0 };
+        DOA_DB.forEach(d => {
+            if (matchesQuery(d, q)) {
+                counts.all++;
+                counts[d.category]++;
+            }
+        });
+        document.getElementById('cnt-all').textContent      = counts.all;
+        document.getElementById('cnt-pagi').textContent     = counts['Pagi & Petang'];
+        document.getElementById('cnt-lindung').textContent  = counts.Perlindungan;
+        document.getElementById('cnt-rezeki').textContent   = counts.Rezeki;
+    }
+
+    /* ================================================================
+       THEME
+       ================================================================ */
+    function initTheme() {
+        const saved   = localStorage.getItem('theme');
+        const prefers = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark  = saved === 'dark' || (!saved && prefers);
+        const sunEl   = document.querySelector('.sun-icon');
+        const moonEl  = document.querySelector('.moon-icon');
+
+        if (isDark) {
+            document.body.classList.add('dark-theme');
+            sunEl.style.display  = 'none';
+            moonEl.style.display = 'block';
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const dark = document.body.classList.toggle('dark-theme');
+            localStorage.setItem('theme', dark ? 'dark' : 'light');
+            sunEl.style.display  = dark ? 'none'  : 'block';
+            moonEl.style.display = dark ? 'block' : 'none';
+        });
+    }
+
+    /* ================================================================
+       INIT
+       ================================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        updateCounts();
+        render();
+
+        /* Search */
+        const searchEl = document.getElementById('search-input');
+        const clearEl  = document.getElementById('search-clear');
+
+        searchEl.addEventListener('input', () => {
+            currentQuery = searchEl.value;
+            clearEl.classList.toggle('visible', currentQuery.length > 0);
+            updateCounts();
+            render();
+        });
+
+        clearEl.addEventListener('click', () => {
+            searchEl.value = '';
+            currentQuery   = '';
+            clearEl.classList.remove('visible');
+            searchEl.focus();
+            updateCounts();
+            render();
+        });
+
+        /* Category tabs */
+        document.getElementById('cat-tabs').addEventListener('click', e => {
+            const tab = e.target.closest('.cat-tab');
+            if (!tab) return;
+            document.querySelectorAll('.cat-tab').forEach(t => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            currentCat = tab.dataset.cat;
+            render();
+        });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,983 @@
+/* style.css - Waktu Solat Malaysia (Kemas, Ringkas & Moden) */
+
+/* Core Reset & Variables */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+:root {
+    /* Color Palette - Emerald Calm (Light Theme) */
+    --bg-primary: #f5f8f8;
+    --bg-secondary: #eef3f3;
+    --bg-card: #ffffff;
+    --text-primary: #0e2b2b;
+    --text-secondary: #566e6e;
+    --border-color: #dbe5e5;
+    
+    --accent-emerald: #108f7b;
+    --accent-emerald-light: #e6f6f4;
+    --accent-gold: #c5a045;
+    --accent-gold-rgb: 197, 160, 69;
+    --accent-gold-light: #fbf5e6;
+    
+    --gradient-hero: linear-gradient(135deg, #092121 0%, #134040 100%);
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.02);
+    --shadow-md: 0 8px 24px rgba(9, 33, 33, 0.06);
+    --shadow-lg: 0 16px 36px rgba(9, 33, 33, 0.12);
+    --glow-active: 0 0 20px rgba(197, 160, 69, 0.35);
+    
+    --font-heading: 'Outfit', 'Plus Jakarta Sans', -apple-system, sans-serif;
+    --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 8px;
+    --container-max: 840px;
+}
+
+/* Dark Theme overrides */
+body.dark-theme {
+    --bg-primary: #061111;
+    --bg-secondary: #091a1a;
+    --bg-card: #0c2323;
+    --text-primary: #e6f1f1;
+    --text-secondary: #88a3a3;
+    --border-color: #173838;
+    
+    --accent-emerald: #1bcbb0;
+    --accent-emerald-light: #0d2c29;
+    --accent-gold: #e2b74f;
+    --accent-gold-light: #2b2311;
+    
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.45);
+    --glow-active: 0 0 20px rgba(226, 183, 79, 0.3);
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Application Container */
+.app-container {
+    width: 100%;
+    max-width: var(--container-max);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 0 auto;
+}
+
+/* App Header */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 38px;
+    height: 38px;
+    color: var(--accent-emerald);
+}
+
+.logo-text h1 {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--text-primary);
+}
+
+.logo-text p {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-emerald);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px 18px;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.primary-btn {
+    background-color: var(--accent-emerald);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(16, 143, 123, 0.2);
+}
+
+.primary-btn:hover {
+    background-color: #0d7766;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 143, 123, 0.3);
+}
+
+.primary-btn:active {
+    transform: translateY(0);
+}
+
+.secondary-btn {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.secondary-btn:hover {
+    background-color: var(--border-color);
+    transform: translateY(-1px);
+}
+
+.icon-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.icon-btn:hover {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+    transform: scale(1.05);
+}
+
+.theme-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Hero Section (Gradient Banner) */
+.hero-section {
+    position: relative;
+    border-radius: var(--radius-lg);
+    background: var(--gradient-hero);
+    color: #ffffff;
+    padding: 36px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at top right, rgba(197, 160, 69, 0.15), transparent 60%);
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.location-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.location-badge {
+    align-self: flex-start;
+    background: rgba(197, 160, 69, 0.2);
+    color: var(--accent-gold);
+    border: 1px solid rgba(197, 160, 69, 0.3);
+    padding: 2px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.location-container h2 {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.location-container p {
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
+/* Countdown Area */
+.countdown-container {
+    align-self: center;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-lg);
+    padding: 24px 48px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.countdown-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent-gold);
+    margin-bottom: 4px;
+}
+
+.countdown-timer {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: #ffffff;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    margin: 8px 0;
+}
+
+.countdown-sub {
+    font-size: 0.85rem;
+    opacity: 0.75;
+}
+
+/* Date Container */
+.date-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.15);
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+}
+
+.date-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.date-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+}
+
+.date-divider {
+    width: 1px;
+    height: 16px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Prayer Times Section */
+.prayer-times-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-title h3 {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.pulse-indicator {
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent-emerald);
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(16, 143, 123, 0.7);
+    animation: pulse 1.6s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 143, 123, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 8px rgba(16, 143, 123, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 143, 123, 0);
+    }
+}
+
+/* Loader Style */
+.loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 60px 20px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--border-color);
+    border-top: 4px solid var(--accent-emerald);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error Container */
+.error-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 40px 24px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+    gap: 12px;
+}
+
+.error-icon {
+    width: 48px;
+    height: 48px;
+    color: #ef4444;
+}
+
+.error-container h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.error-container p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    max-width: 320px;
+    margin-bottom: 8px;
+}
+
+/* Prayer Grid & Cards */
+.prayer-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 12px;
+}
+
+.prayer-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+}
+
+.prayer-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--text-secondary);
+}
+
+.prayer-icon-bg {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.prayer-icon {
+    width: 22px;
+    height: 22px;
+}
+
+.prayer-info {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding-left: 16px;
+}
+
+.prayer-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.prayer-time {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+/* Card States */
+.status-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 50px;
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+}
+
+/* Selesai State (Passed prayer) */
+.prayer-card.passed {
+    opacity: 0.65;
+}
+
+.prayer-card.passed .status-badge {
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+}
+
+/* Seterusnya State (Next up prayer) */
+.prayer-card.next {
+    border-color: var(--accent-gold);
+    background-color: var(--accent-gold-light);
+}
+
+.prayer-card.next .prayer-icon-bg {
+    background-color: rgba(197, 160, 69, 0.15);
+    color: var(--accent-gold);
+}
+
+.prayer-card.next .status-badge {
+    background-color: var(--accent-gold);
+    color: #ffffff;
+}
+
+/* Aktif State (Current prayer time range) */
+.prayer-card.active {
+    border-color: var(--accent-emerald);
+    background-color: var(--accent-emerald-light);
+    box-shadow: var(--glow-active);
+    animation: card-glow 3s infinite alternate;
+}
+
+@keyframes card-glow {
+    0% {
+        box-shadow: 0 4px 12px rgba(16, 143, 123, 0.08);
+    }
+    100% {
+        box-shadow: 0 4px 20px rgba(16, 143, 123, 0.25), 0 0 10px rgba(16, 143, 123, 0.15);
+    }
+}
+
+.prayer-card.active .prayer-icon-bg {
+    background-color: var(--accent-emerald);
+    color: #ffffff;
+}
+
+.prayer-card.active .status-badge {
+    background-color: var(--accent-emerald);
+    color: #ffffff;
+    animation: pulse-badge 1.6s infinite;
+}
+
+@keyframes pulse-badge {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* Modal Styling */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(6, 17, 17, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 460px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+    from { transform: translateY(30px) scale(0.95); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h3 {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.modal-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+}
+
+.select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.form-control {
+    width: 100%;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    padding: 12px 40px 12px 16px;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent-emerald);
+    box-shadow: 0 0 0 3px rgba(16, 143, 123, 0.15);
+}
+
+.form-control:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.select-chevron {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.modal-info-box {
+    display: flex;
+    gap: 12px;
+    background-color: var(--accent-emerald-light);
+    border: 1px solid rgba(16, 143, 123, 0.15);
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+}
+
+.info-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--accent-emerald);
+    flex-shrink: 0;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
+}
+
+.close-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Footer Section */
+.app-footer {
+    text-align: center;
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.app-footer strong {
+    color: var(--text-primary);
+}
+
+.copyright {
+    opacity: 0.7;
+}
+
+/* Zikir & Doa Section */
+.zikir-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.zikir-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 32px 24px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.zikir-badge {
+    align-self: center;
+    background-color: var(--accent-gold-light);
+    color: var(--accent-gold);
+    border: 1px solid rgba(197, 160, 69, 0.2);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 12px;
+    border-radius: 50px;
+    margin-bottom: 20px;
+}
+
+.zikir-arabic {
+    font-family: 'Amiri', 'Traditional Arabic', serif;
+    font-size: 2.1rem;
+    line-height: 1.8;
+    margin-bottom: 16px;
+    direction: rtl;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.zikir-transliteration {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    line-height: 1.5;
+    max-width: 600px;
+}
+
+.zikir-translation {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-bottom: 20px;
+    line-height: 1.6;
+    max-width: 620px;
+}
+
+.zikir-divider {
+    width: 60px;
+    height: 1px;
+    background-color: var(--border-color);
+    margin-bottom: 16px;
+}
+
+.zikir-benefit {
+    font-size: 0.8rem;
+    color: var(--accent-emerald);
+    line-height: 1.5;
+    max-width: 580px;
+    font-weight: 600;
+}
+
+#refresh-zikir-btn svg {
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#refresh-zikir-btn:active svg {
+    transform: rotate(180deg);
+}
+
+/* Toast Notification */
+.toast-notification {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-card);
+    border: 2px solid var(--accent-emerald);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 1000;
+    width: 90%;
+    max-width: 440px;
+    animation: slideInDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes slideInDown {
+    from {
+        top: -100px;
+        opacity: 0;
+    }
+    to {
+        top: 24px;
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutTop {
+    from {
+        top: 24px;
+        opacity: 1;
+    }
+    to {
+        top: -100px;
+        opacity: 0;
+    }
+}
+
+.toast-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--accent-emerald-light);
+    color: var(--accent-emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.toast-content {
+    flex-grow: 1;
+    text-align: left;
+}
+
+.toast-content h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+    color: var(--text-primary);
+}
+
+.toast-content p {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    margin: 0;
+}
+
+.toast-close-btn {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    font-weight: 300;
+    cursor: pointer;
+    color: var(--text-secondary);
+    padding: 0 4px;
+    align-self: flex-start;
+}
+
+.toast-close-btn:hover {
+    color: var(--text-primary);
+}
+
+/* Page Navigation (shared across pages) */
+.page-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    box-shadow: var(--shadow-sm);
+}
+
+.page-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 8px 14px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.page-nav-link svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.page-nav-link:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.page-nav-link.active {
+    background: var(--accent-emerald);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(16, 143, 123, 0.25);
+}
+
+.page-nav-link.active:hover {
+    background: var(--accent-emerald);
+}
+
+.page-nav-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-color);
+    flex-shrink: 0;
+}
+
+/* Responsive Breakpoints */
+@media (min-width: 600px) {
+    .prayer-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .hero-section {
+        padding: 44px;
+    }
+}
+
+@media (min-width: 800px) {
+    .prayer-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

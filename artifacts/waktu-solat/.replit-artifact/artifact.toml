@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Waktu Solat Malaysia"
+version = "1.0.0"
+id = "artifacts/waktu-solat"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24856
+
+[services.development]
+run = "pnpm --filter @workspace/waktu-solat run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/waktu-solat", "run", "build" ]
+publicDir = "artifacts/waktu-solat/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24856"
+BASE_PATH = "/"
