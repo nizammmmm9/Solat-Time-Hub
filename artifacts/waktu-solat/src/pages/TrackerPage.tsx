@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { useTheme } from "@/hooks/useTheme";
 import { AppHeader } from "@/components/AppHeader";
 import { PageNav } from "@/components/PageNav";
+import { MonthHeatmap } from "@/components/MonthHeatmap";
 import {
   usePrayerLog,
   TRACKED_PRAYERS,
@@ -42,9 +43,16 @@ export function TrackerPage() {
   const { isDark, toggleTheme } = useTheme();
   const { today, toggle, weekDays, stats } = usePrayerLog();
 
+  const [heatmapVersion, setHeatmapVersion] = useState(0);
+
   const todayDone = stats.todayDone;
   const totalPrayers = TRACKED_PRAYERS.length;
   const progressPct = Math.round((todayDone / totalPrayers) * 100);
+
+  const handleToggle = (prayer: TrackedPrayer) => {
+    toggle(prayer);
+    setHeatmapVersion(v => v + 1);
+  };
 
   return (
     <div className="app-container">
@@ -118,7 +126,7 @@ export function TrackerPage() {
                 <button
                   key={prayer}
                   className={`today-prayer-btn status-${status ?? "pending"}`}
-                  onClick={() => toggle(prayer as TrackedPrayer)}
+                  onClick={() => handleToggle(prayer as TrackedPrayer)}
                   aria-label={`${PRAYER_LABELS[prayer]} — ${status ?? "belum ditanda"}`}
                 >
                   <span className="today-prayer-icon">{PRAYER_ICONS[prayer]}</span>
@@ -173,6 +181,17 @@ export function TrackerPage() {
             <div className="legend-item"><div className="week-dot dot-done" />Selesai</div>
             <div className="legend-item"><div className="week-dot dot-missed" />Terlepas</div>
             <div className="legend-item"><div className="week-dot dot-pending" />Belum</div>
+          </div>
+        </section>
+
+        {/* Monthly Heatmap */}
+        <section className="tracker-section">
+          <div className="tracker-section-header">
+            <h3>Kalender Bulanan</h3>
+            <span className="heatmap-section-badge">Intensiti Solat</span>
+          </div>
+          <div style={{ padding: "0 0 4px" }}>
+            <MonthHeatmap todayVersion={heatmapVersion} />
           </div>
         </section>
 

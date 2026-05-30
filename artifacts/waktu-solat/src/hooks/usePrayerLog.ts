@@ -39,6 +39,12 @@ function getStoredLog(key: string): DayLog {
   return emptyLog();
 }
 
+/** Public helper — get done count for any YYYY-MM-DD date string */
+export function getDoneCountForDate(dateStr: string): number {
+  const log = getStoredLog(dateStr);
+  return TRACKED_PRAYERS.filter((p) => log[p] === "done").length;
+}
+
 function emptyLog(): DayLog {
   return { fajr: null, dhuhr: null, asr: null, maghrib: null, isha: null };
 }
