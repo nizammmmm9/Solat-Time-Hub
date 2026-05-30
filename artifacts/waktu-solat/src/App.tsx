@@ -3,6 +3,7 @@ import { WaktuSolat } from "@/pages/WaktuSolat";
 import { DoaPage } from "@/pages/DoaPage";
 import { SahabatPage } from "@/pages/SahabatPage";
 import { QiblaPage } from "@/pages/QiblaPage";
+import { TrackerPage } from "@/pages/TrackerPage";
 
 function Router() {
   return (
@@ -11,6 +12,7 @@ function Router() {
       <Route path="/doa" component={DoaPage} />
       <Route path="/sahabat" component={SahabatPage} />
       <Route path="/kiblat" component={QiblaPage} />
+      <Route path="/rekod" component={TrackerPage} />
     </Switch>
   );
 }
