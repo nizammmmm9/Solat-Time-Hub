@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useEffect, useState } from "react";
 import { useTheme } from "@/hooks/useTheme";
 import { AppHeader } from "@/components/AppHeader";
 import { PageNav } from "@/components/PageNav";
@@ -9,22 +9,33 @@ function formatDistance(km: number) {
   return `${Math.round(km).toLocaleString()} km`;
 }
 
-function compassLabel(deg: number) {
-  const dirs = ["U", "TL", "T", "TG", "S", "BD", "B", "BL"];
-  return dirs[Math.round(deg / 45) % 8];
-}
-
 export function QiblaPage() {
   const { isDark, toggleTheme } = useTheme();
   const qibla = useQibla();
+  const [isAligned, setIsAligned] = useState(false);
+  const prevAlignedRef = useRef(false);
+  const [flashKey, setFlashKey] = useState(0);
 
-  const needleStyle = useMemo(() => {
-    if (qibla.needleAngle == null) return {};
-    return { transform: `rotate(${qibla.needleAngle}deg)` };
-  }, [qibla.needleAngle]);
-
+  const needleAngle = qibla.needleAngle ?? 0;
   const isCalibrated = qibla.status === "active";
-  const isStatic = qibla.status === "no-orientation" || (qibla.bearing !== null && qibla.compassHeading === null);
+
+  // Detect alignment: arrow within ±15° of 0° (pointing at Kaaba at top)
+  useEffect(() => {
+    if (!isCalibrated || qibla.needleAngle == null) {
+      setIsAligned(false);
+      prevAlignedRef.current = false;
+      return;
+    }
+    const angle = ((qibla.needleAngle % 360) + 360) % 360;
+    const aligned = angle <= 15 || angle >= 345;
+    if (aligned && !prevAlignedRef.current) {
+      // Trigger haptic on alignment
+      try { navigator.vibrate([50, 30, 50, 30, 100]); } catch {}
+      setFlashKey(k => k + 1);
+    }
+    prevAlignedRef.current = aligned;
+    setIsAligned(aligned);
+  }, [qibla.needleAngle, isCalibrated]);
 
   return (
     <div className="app-container">
@@ -43,7 +54,7 @@ export function QiblaPage() {
         <div className="sahabat-hero-content">
           <div className="sahabat-hero-badge">Navigasi Ibadah</div>
           <h2>Arah Kiblat</h2>
-          <p>Tentukan arah Kiblat menggunakan kompas dan GPS peranti anda secara langsung.</p>
+          <p>Putar peranti anda sehingga anak panah menghala ke ikon Kaabah untuk mendapatkan arah Kiblat.</p>
         </div>
       </section>
 
@@ -60,8 +71,7 @@ export function QiblaPage() {
           <div className="qibla-status-card error-state">
             <div className="qibla-error-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="8" x2="12" y2="12"/>
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
                 <line x1="12" y1="16" x2="12.01" y2="16"/>
               </svg>
             </div>
@@ -79,10 +89,10 @@ export function QiblaPage() {
               </svg>
             </div>
             <h4>Akses Kompas Diperlukan</h4>
-            <p>Tekan butang di bawah untuk mengaktifkan kompas peranti anda bagi paparan arah Kiblat secara langsung.</p>
+            <p>Tekan butang di bawah untuk mengaktifkan kompas peranti anda.</p>
             <button className="btn primary-btn qibla-permission-btn" onClick={qibla.requestPermission}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="btn-icon">
-                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/>
+                <circle cx="12" cy="12" r="10"/>
                 <path d="M12 6v6l4 2"/>
               </svg>
               Aktifkan Kompas
@@ -90,7 +100,7 @@ export function QiblaPage() {
           </div>
         )}
 
-        {/* Compass — show when bearing is known */}
+        {/* Target-Lock Compass */}
         {qibla.bearing !== null && qibla.status !== "error" && (
           <>
             {/* Info strip */}
@@ -106,9 +116,6 @@ export function QiblaPage() {
                 <span className="qibla-info-label">Bearing Kiblat</span>
                 <span className="qibla-info-value">
                   {qibla.bearing != null ? `${Math.round(qibla.bearing)}°` : "—"}
-                  {qibla.bearing != null && (
-                    <span className="qibla-dir-label">{compassLabel(qibla.bearing)}</span>
-                  )}
                 </span>
               </div>
               {qibla.accuracy && (
@@ -122,70 +129,69 @@ export function QiblaPage() {
               )}
             </div>
 
-            {/* Compass */}
-            <div className="qibla-compass-area">
-              <div className={`qibla-compass-ring${isCalibrated ? " calibrated" : ""}`}>
-                {/* Tick marks */}
-                <div className="compass-ticks">
-                  {Array.from({ length: 72 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className={`compass-tick${i % 9 === 0 ? " major" : i % 3 === 0 ? " minor" : ""}`}
-                      style={{ transform: `rotate(${i * 5}deg)` }}
-                    />
-                  ))}
+            {/* Target-Lock Visual */}
+            <div className="qibla-targetlock-area">
+              <div className={`qibla-targetlock-ring${isAligned ? " ring-aligned" : ""}${!isCalibrated ? " ring-static" : ""}`} key={isAligned ? `aligned-${flashKey}` : "normal"}>
+
+                {/* Kaaba fixed at top (12 o'clock) */}
+                <div className="kaaba-target">
+                  <svg viewBox="0 0 32 32" fill="currentColor" width="32" height="32">
+                    <rect x="4" y="10" width="24" height="18" rx="1"/>
+                    <rect x="8" y="14" width="6" height="8" fill="none" stroke="currentColor" strokeWidth="1.5" rx="0.5" opacity="0.7"/>
+                    <rect x="10" y="6" width="12" height="6" rx="1" opacity="0.6"/>
+                    <rect x="13" y="3" width="6" height="4" rx="0.5" opacity="0.4"/>
+                  </svg>
+                  {isAligned && <div className="kaaba-aligned-glow" />}
                 </div>
 
-                {/* Cardinal labels */}
-                {["U", "T", "S", "B"].map((dir, i) => (
-                  <span
-                    key={dir}
-                    className={`compass-cardinal${dir === "U" ? " north" : ""}`}
-                    style={{ transform: `rotate(${i * 90}deg)` }}
+                {/* Alignment arc hint */}
+                <div className="targetlock-arc-hint" />
+
+                {/* Rotating arrow (device direction relative to Qibla) */}
+                {isCalibrated && (
+                  <div
+                    className={`targetlock-arrow${isAligned ? " arrow-aligned" : ""}`}
+                    style={{ transform: `translate(-50%, -50%) rotate(${needleAngle}deg)` }}
                   >
-                    <span style={{ display: "block", transform: `rotate(${-i * 90}deg)` }}>{dir}</span>
-                  </span>
-                ))}
-
-                {/* Inner face */}
-                <div className="compass-face">
-                  {/* Needle */}
-                  <div className="qibla-needle-wrap" style={needleStyle}>
-                    <div className="qibla-needle">
-                      {/* Kaabah icon at tip */}
-                      <div className="kaabah-icon">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M19 20H5V8l7-5 7 5v12zM9 20v-5h6v5" opacity="0.9"/>
-                          <path d="M9 11h6v3H9z" opacity="0.5"/>
-                        </svg>
-                      </div>
-                      <div className="needle-body-top" />
-                      <div className="needle-center-dot" />
-                      <div className="needle-body-bottom" />
-                    </div>
+                    <svg viewBox="0 0 40 80" width="40" height="80" fill="none">
+                      {/* Arrow pointing up */}
+                      <polygon points="20,2 32,30 20,22 8,30" fill={isAligned ? "#22c55e" : "var(--accent-gold)"}/>
+                      <line x1="20" y1="22" x2="20" y2="78" stroke={isAligned ? "#22c55e" : "var(--accent-gold)"} strokeWidth="4" strokeLinecap="round"/>
+                      <circle cx="20" cy="78" r="5" fill={isAligned ? "#22c55e" : "var(--text-muted)"} opacity="0.6"/>
+                    </svg>
                   </div>
+                )}
+
+                {/* Static bearing indicator (no compass) */}
+                {!isCalibrated && (
+                  <div className="targetlock-static-label">
+                    <span>{Math.round(qibla.bearing ?? 0)}°</span>
+                    <span className="static-sub">Aktifkan kompas untuk panduan langsung</span>
+                  </div>
+                )}
+
+                {/* Center dot */}
+                <div className={`targetlock-center${isAligned ? " center-aligned" : ""}`} />
+              </div>
+
+              {/* Aligned banner */}
+              {isAligned ? (
+                <div className="qibla-aligned-banner">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  Kiblat Terkunci!
                 </div>
-              </div>
-
-              {/* Status pill */}
-              <div className={`compass-status-pill${isCalibrated ? " active" : " static"}`}>
-                <span className={`status-dot${isCalibrated ? " live" : ""}`} />
-                {isCalibrated
-                  ? "Kompas Langsung Aktif"
-                  : isStatic
-                  ? "Bearing Statik (tiada kompas)"
-                  : "Menunggu kompas..."}
-              </div>
-
-              {/* Instruction */}
-              {isCalibrated && (
-                <p className="qibla-instruction">
-                  Pusingkan peranti anda sehingga anak panah emas menunjuk ke hadapan anda — itulah arah Kiblat.
-                </p>
+              ) : (
+                <div className={`compass-status-pill${isCalibrated ? " active" : " static"}`}>
+                  <span className={`status-dot${isCalibrated ? " live" : ""}`} />
+                  {isCalibrated ? "Putar peranti ke arah Kaabah ↑" : "Bearing Statik (tiada kompas)"}
+                </div>
               )}
-              {!isCalibrated && qibla.bearing !== null && (
+
+              {isCalibrated && !isAligned && (
                 <p className="qibla-instruction">
-                  Hadap arah <strong>{Math.round(qibla.bearing)}°</strong> dari Utara. Aktifkan kompas untuk panduan langsung.
+                  Pusingkan peranti anda perlahan-lahan sehingga anak panah emas menghala tepat ke ikon Kaabah di atas.
                 </p>
               )}
             </div>
@@ -194,7 +200,7 @@ export function QiblaPage() {
             <div className="qibla-tips">
               <div className="qibla-tip-item">
                 <span>📱</span>
-                <p>Jauhkan dari objek logam dan elekrik untuk bacaan kompas yang lebih tepat.</p>
+                <p>Jauhkan dari objek logam dan elektrik untuk bacaan kompas yang lebih tepat.</p>
               </div>
               <div className="qibla-tip-item">
                 <span>🔄</span>

@@ -10,6 +10,7 @@ import { Toast } from "@/components/Toast";
 import { AdhanToast } from "@/components/AdhanToast";
 import { ZIKIR_DATABASE } from "@/data/zikir";
 import { getZoneInfo } from "@/data/zones";
+import { findNearestZone } from "@/data/zoneCoords";
 
 function getDefaultZone() {
   return localStorage.getItem("selected_zone") || "PNG01";
@@ -23,11 +24,12 @@ export function WaktuSolat() {
   const [toast, setToast] = useState<ToastData>(null);
   const [adhanPrayerName, setAdhanPrayerName] = useState<string | null>(null);
   const [zikirIdx, setZikirIdx] = useState(() => Math.floor(Math.random() * ZIKIR_DATABASE.length));
+  const [gpsLocating, setGpsLocating] = useState(false);
   const lastZikirRef = useRef(zikirIdx);
 
   const { isDark, toggleTheme } = useTheme();
   const { soundEnabled, toggleSound } = useSound();
-  const { adhanEnabled, isPlaying, toggleAdhan, playAdhan, stopAdhan } = useAdhan();
+  const { adhanEnabled, isPlaying, toggleAdhan, playAdhan, stopAdhan, testAdhan } = useAdhan();
 
   const prayer = usePrayerTimes(zone);
 
@@ -35,13 +37,10 @@ export function WaktuSolat() {
     prayer.setOnPrayerChange((name, zoneCode) => {
       const info = getZoneInfo(zoneCode);
       const loc = info ? info.daerah : zoneCode;
-
-      // Play adhan when prayer time begins
       if (adhanEnabled) {
         playAdhan();
         setAdhanPrayerName(name);
       } else {
-        // Regular toast notification
         setToast({
           title: "Waktu Solat Bermula",
           body: `Waktu <strong>${name}</strong> telah masuk bagi kawasan <strong>${loc}</strong>.`,
@@ -53,6 +52,36 @@ export function WaktuSolat() {
   const handleSaveZone = (newZone: string) => {
     setZone(newZone);
     localStorage.setItem("selected_zone", newZone);
+  };
+
+  const handleGpsLocate = () => {
+    if (!navigator.geolocation) {
+      setToast({ title: "GPS Tidak Tersedia", body: "Peranti anda tidak menyokong geolokasi." });
+      return;
+    }
+    setGpsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const nearest = findNearestZone(latitude, longitude);
+        handleSaveZone(nearest);
+        const info = getZoneInfo(nearest);
+        setToast({
+          title: "Zon Dijumpai 📍",
+          body: `Zon ditukar kepada <strong>${nearest}</strong> — ${info ? info.daerah : nearest}.`,
+        });
+        setGpsLocating(false);
+      },
+      (err) => {
+        setGpsLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setToast({ title: "Akses Lokasi Ditolak", body: "Sila benarkan akses lokasi dalam tetapan pelayar anda." });
+        } else {
+          setToast({ title: "GPS Gagal", body: "Tidak dapat mengesan lokasi. Pastikan GPS diaktifkan." });
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
   };
 
   const handleRefreshZikir = () => {
@@ -105,6 +134,9 @@ export function WaktuSolat() {
           });
         }}
         adhanPlaying={isPlaying}
+        onTestAdhan={testAdhan}
+        onGpsLocate={handleGpsLocate}
+        gpsLocating={gpsLocating}
       />
 
       <PageNav />

@@ -12,24 +12,6 @@ import {
   type PrayerStatus,
 } from "@/hooks/usePrayerLog";
 
-function StatusIcon({ status }: { status: PrayerStatus }) {
-  if (status === "done") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="tracker-status-svg done">
-        <polyline points="20 6 9 17 4 12"/>
-      </svg>
-    );
-  }
-  if (status === "missed") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="tracker-status-svg missed">
-        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-      </svg>
-    );
-  }
-  return <span className="tracker-status-svg pending">○</span>;
-}
-
 function DotStatus({ status }: { status: PrayerStatus }) {
   return (
     <div
@@ -42,7 +24,6 @@ function DotStatus({ status }: { status: PrayerStatus }) {
 export function TrackerPage() {
   const { isDark, toggleTheme } = useTheme();
   const { today, toggle, weekDays, stats } = usePrayerLog();
-
   const [heatmapVersion, setHeatmapVersion] = useState(0);
 
   const todayDone = stats.todayDone;
@@ -118,26 +99,44 @@ export function TrackerPage() {
               <span className="tracker-progress-label">{progressPct}%</span>
             </div>
           </div>
-          <div className="tracker-hint">Ketik sekali = Selesai · Ketik dua kali = Terlepas · Ketik tiga kali = Kosongkan</div>
+
           <div className="today-prayers-grid">
             {TRACKED_PRAYERS.map((prayer) => {
               const status = today[prayer];
+              const isDone = status === "done";
               return (
-                <button
+                <div
                   key={prayer}
-                  className={`today-prayer-btn status-${status ?? "pending"}`}
-                  onClick={() => handleToggle(prayer as TrackedPrayer)}
-                  aria-label={`${PRAYER_LABELS[prayer]} — ${status ?? "belum ditanda"}`}
+                  className={`today-prayer-card${isDone ? " prayer-card-done" : ""}`}
                 >
                   <span className="today-prayer-icon">{PRAYER_ICONS[prayer]}</span>
                   <span className="today-prayer-name">{PRAYER_LABELS[prayer]}</span>
-                  <div className="today-prayer-status">
-                    <StatusIcon status={status} />
-                  </div>
-                </button>
+                  <button
+                    className={`prayer-check-btn${isDone ? " check-done" : " check-pending"}`}
+                    onClick={() => handleToggle(prayer as TrackedPrayer)}
+                    aria-label={isDone ? `${PRAYER_LABELS[prayer]} — tandakan sebagai belum` : `${PRAYER_LABELS[prayer]} — tandakan sebagai selesai`}
+                  >
+                    {isDone ? (
+                      <>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
+                          <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        <span>Selesai</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
+                          <circle cx="12" cy="12" r="9"/>
+                        </svg>
+                        <span>Belum</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               );
             })}
           </div>
+
           {todayDone === totalPrayers && (
             <div className="tracker-complete-banner">
               <span>🌟</span>
@@ -176,10 +175,8 @@ export function TrackerPage() {
               );
             })}
           </div>
-          {/* Legend */}
           <div className="week-legend">
             <div className="legend-item"><div className="week-dot dot-done" />Selesai</div>
-            <div className="legend-item"><div className="week-dot dot-missed" />Terlepas</div>
             <div className="legend-item"><div className="week-dot dot-pending" />Belum</div>
           </div>
         </section>
@@ -195,7 +192,7 @@ export function TrackerPage() {
           </div>
         </section>
 
-        {/* Motivational quote */}
+        {/* Quote */}
         <div className="tracker-quote-card">
           <p className="tracker-quote-arabic">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا</p>
           <p className="tracker-quote-text">"Sesungguhnya solat itu adalah kewajipan yang ditentukan waktunya ke atas orang-orang yang beriman."</p>

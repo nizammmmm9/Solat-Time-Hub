@@ -4,6 +4,8 @@ import { DoaPage } from "@/pages/DoaPage";
 import { SahabatPage } from "@/pages/SahabatPage";
 import { QiblaPage } from "@/pages/QiblaPage";
 import { TrackerPage } from "@/pages/TrackerPage";
+import { AmalanPage } from "@/pages/AmalanPage";
+import { MathuratiPage } from "@/pages/MathuratiPage";
 
 function Router() {
   return (
@@ -13,6 +15,8 @@ function Router() {
       <Route path="/sahabat" component={SahabatPage} />
       <Route path="/kiblat" component={QiblaPage} />
       <Route path="/rekod" component={TrackerPage} />
+      <Route path="/amalan" component={AmalanPage} />
+      <Route path="/mathurat" component={MathuratiPage} />
     </Switch>
   );
 }

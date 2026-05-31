@@ -1,0 +1,1 @@
+- [Waktu Solat PWA architecture](waktu-solat-arch.md) — React+Vite+Wouter PWA; CSS vars palette; 7-tab nav; audio unlock pattern for iOS

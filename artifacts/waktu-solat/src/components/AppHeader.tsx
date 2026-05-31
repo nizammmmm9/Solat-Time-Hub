@@ -10,6 +10,9 @@ interface AppHeaderProps {
   adhanEnabled?: boolean;
   onToggleAdhan?: () => void;
   adhanPlaying?: boolean;
+  onTestAdhan?: () => void;
+  onGpsLocate?: () => void;
+  gpsLocating?: boolean;
 }
 
 export function AppHeader({
@@ -22,6 +25,9 @@ export function AppHeader({
   adhanEnabled,
   onToggleAdhan,
   adhanPlaying = false,
+  onTestAdhan,
+  onGpsLocate,
+  gpsLocating = false,
 }: AppHeaderProps) {
   const isPrayerPage = !isDoaPage;
 
@@ -86,22 +92,51 @@ export function AppHeader({
               )}
             </button>
 
-            {/* Adhan toggle */}
+            {/* Adhan toggle + test */}
             {onToggleAdhan !== undefined && (
+              <div className="adhan-btn-group">
+                <button
+                  className={`icon-btn adhan-toggle-btn${adhanEnabled ? " adhan-on" : " adhan-off"}${adhanPlaying ? " adhan-playing" : ""}`}
+                  aria-label="Azan Audio"
+                  onClick={onToggleAdhan}
+                  title={adhanEnabled ? "Matikan Azan" : "Aktifkan Azan"}
+                >
+                  <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                  </svg>
+                  {adhanEnabled && (
+                    <span className="adhan-badge">{adhanPlaying ? "▶" : "ON"}</span>
+                  )}
+                </button>
+                {onTestAdhan && (
+                  <button
+                    className="test-adhan-btn"
+                    onClick={onTestAdhan}
+                    title="Uji Bunyi Azan"
+                    aria-label="Uji Bunyi Azan"
+                  >
+                    Uji
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* GPS locate button */}
+            {onGpsLocate && (
               <button
-                className={`icon-btn adhan-toggle-btn${adhanEnabled ? " adhan-on" : " adhan-off"}${adhanPlaying ? " adhan-playing" : ""}`}
-                aria-label="Azan Audio"
-                onClick={onToggleAdhan}
-                title={adhanEnabled ? "Matikan Azan" : "Aktifkan Azan"}
+                className={`icon-btn gps-btn${gpsLocating ? " gps-locating" : ""}`}
+                aria-label="Guna Lokasi Semasa"
+                onClick={onGpsLocate}
+                title="Guna Lokasi Semasa"
+                disabled={gpsLocating}
               >
                 <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M9 18V5l12-2v13"/>
-                  <circle cx="6" cy="18" r="3"/>
-                  <circle cx="18" cy="16" r="3"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                  <path d="M12 8a4 4 0 1 0 4 4"/>
                 </svg>
-                {adhanEnabled && (
-                  <span className="adhan-badge">{adhanPlaying ? "▶" : "ON"}</span>
-                )}
               </button>
             )}
 

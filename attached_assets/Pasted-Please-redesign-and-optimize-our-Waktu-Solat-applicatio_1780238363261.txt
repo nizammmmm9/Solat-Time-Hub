@@ -1,0 +1,59 @@
+Please redesign and optimize our Waktu Solat application based on these UI/UX improvements to make it more intuitive and popular:
+
+1. Redesign the Qibla Compass Page (Simpler & More Intuitive):
+   - Replace the confusing 360-degree static bearing compass with a modern "Target-Lock & Align" visual system.
+   - Display a large modern ring with a fixed Kaaba icon at the absolute top (12 o'clock position).
+   - Show a prominent dynamic arrow representing the user's phone orientation. 
+   - When the user rotates their device and the arrow aligns perfectly with the Kaaba icon, make the ring flash green with a subtle vibration/haptic feedback and display a bold "Kiblat Terkunci (Aligned)" text. This completely removes the need to read confusing degree numbers.
+
+2. Add One-Click GPS Auto-Location:
+   - Near the "Tukar Zon" button in the header, add a small "Guna Lokasi Semasa" (Use Current Location) button with a GPS target icon.
+   - When clicked, fetch the device's current geolocation coordinates, automatically map it to the correct JAKIM prayer zone, and instantly refresh the prayer times.
+
+3. Social Media Share Feature:
+   - Add a clean "Kongsi" (Share) button at the bottom of each Koleksi Doa card and Kisah Sahabat card.
+   - When clicked, it should trigger the native web share menu (or copy a beautifully formatted text snippet with the app link) so users can easily share it to WhatsApp or social media.
+
+4. Simplify the Prayer Tracker Log Interaction:
+   - On the Rekod Solat page, remove the confusing "single-click, double-click, triple-click" note.
+   - Replace it with a straightforward, clear checkmark button underneath each prayer icon (Subuh, Zohor, Asar, Maghrib, Isyak) that instantly toggles between "Belum" and "Selesai" with clear visual color changes.
+
+Please run these updates while keeping our premium dark-teal and gold color scheme intact. Let me know when it's ready to test!
+
+Please fix the silent Adhan audio issue on iOS when the app is installed via "Add to Home Screen" (PWA mode):
+
+1. Implement a Robust Service Worker for Background Audio/Notifications:
+   - Configure a Service Worker to handle background push/local notifications when the app is closed or backgrounded.
+   - When the prayer countdown reaches 00:00:00, use the Web Notification API to push a native iOS notification with `sound` and `vibrate` options configured.
+
+2. Implement a User-Interaction Audio Unlock (iOS Autoplay Fix):
+   - In `script.js` (or the audio manager component), create an invisible audio context unlocker.
+   - The very first time the user opens the app from the Home Screen and taps ANYWHERE (e.g., clicking the tabs, checking a prayer log, or dismissing a popup), trigger a brief silent audio playback: `audio.play().then(() => { audio.pause(); })`.
+   - This explicitly grants the browser permission to autoplay the real Adhan audio later when the prayer time arrives, bypassing the iOS autoplay restriction.
+
+3. Fallback Web Audio API:
+   - If the standard HTML5 `<audio>` element is still restricted by iOS background limitations, wrap the Adhan playback inside the Web Audio API (`AudioContext`), which has higher priority and better stability on iOS PWA mode.
+
+4. Add an "Uji Bunyi Azan" (Test Audio) Button:
+   - In the settings or near the Adhan toggle icon, add a small text link/button: "Uji Bunyi Azan".
+   - Clicking this will play a 3-second sample of the Adhan. This acts as both a confirmation to the user that their device volume/mute switch is fine, and securely unlocks the audio channel for the app session.
+
+Please apply this fix alongside the previous UI upgrades while maintaining our premium dark-teal layout. Let me know once updated!
+
+Please expand our application by adding two new high-value pages to complete our feature set. Maintain the premium dark-teal and gold aesthetic:
+
+1. New Page: "Amalan Sunat & Mutabaah" (Daily Good Deeds Tracker)
+   - Create a clean checklist layout that complements our current Prayer Tracker.
+   - Let users track daily sunnah goals with simple toggle checkmarks: Solat Dhuha, Solat Tahajjud, Membaca Al-Quran (1 Muka Surat), Sedekah Subuh, and Selawat (100x).
+   - Integrate these points into the existing weekly/monthly streak calendar visual if possible.
+
+2. New Page: "Al-Mathurat & Asmaul Husna" (Daily Dhikr Hub)
+   - Add a navigation tab or split view for "Zikir & Asmaul Husna".
+   - Section A (Al-Mathurat): Display a clean, scrollable list of morning and evening Al-Mathurat verses with large Arabic text, transliteration, and Malay translation.
+   - Section B (Asmaul Husna): Display a beautiful grid of the 99 Names of Allah. Each grid card should show the Arabic script, the pronunciation, and its meaning in Malay.
+
+3. Optimization:
+   - Ensure all new pages are fully responsive on mobile layout.
+   - Ensure the iOS Autoplay fix and Notification settings we previously created remain actively linked and functional across all tabs.
+
+Please generate these new components in parallel. Let me know when it's ready for final testing!

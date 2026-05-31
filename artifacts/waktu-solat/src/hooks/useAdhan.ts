@@ -1,9 +1,36 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 const ADHAN_URLS = [
   "https://www.islamcan.com/audio/adhan/azan1.mp3",
   "https://download.quranicaudio.com/quran/Adhan_Ali_Ahmed_Mullah/001.mp3",
 ];
+
+let globalAudioCtx: AudioContext | null = null;
+let audioUnlocked = false;
+
+function getAudioCtx(): AudioContext {
+  if (!globalAudioCtx || globalAudioCtx.state === "closed") {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    globalAudioCtx = new AudioCtx();
+  }
+  return globalAudioCtx;
+}
+
+export function unlockAudioContext() {
+  if (audioUnlocked) return;
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    const buf = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(0);
+    audioUnlocked = true;
+  } catch {}
+}
 
 export function useAdhan() {
   const [adhanEnabled, setAdhanEnabled] = useState(
@@ -11,59 +38,59 @@ export function useAdhan() {
   );
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const urlIndexRef = useRef(0);
+
+  // Unlock audio on first user interaction (iOS PWA fix)
+  useEffect(() => {
+    const unlock = () => {
+      unlockAudioContext();
+      document.removeEventListener("touchstart", unlock, true);
+      document.removeEventListener("click", unlock, true);
+    };
+    document.addEventListener("touchstart", unlock, { once: true, passive: true, capture: true });
+    document.addEventListener("click", unlock, { once: true, capture: true });
+    return () => {
+      document.removeEventListener("touchstart", unlock, true);
+      document.removeEventListener("click", unlock, true);
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("adhan_enabled", adhanEnabled ? "true" : "false");
   }, [adhanEnabled]);
 
   useEffect(() => {
-    return () => {
-      stopAdhan();
-    };
+    return () => { stopAdhan(); };
   }, []);
 
-  const stopAdhan = () => {
+  const stopAdhan = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
       audioRef.current = null;
     }
     setIsPlaying(false);
-  };
+  }, []);
 
   const tryPlayUrl = (urlIdx: number): Promise<void> => {
     return new Promise((resolve, reject) => {
-      if (urlIdx >= ADHAN_URLS.length) {
-        reject(new Error("All URLs failed"));
-        return;
-      }
+      if (urlIdx >= ADHAN_URLS.length) { reject(new Error("All URLs failed")); return; }
       const audio = new Audio(ADHAN_URLS[urlIdx]);
       audio.volume = 0.85;
       audio.crossOrigin = "anonymous";
-
-      audio.onended = () => {
-        setIsPlaying(false);
-        audioRef.current = null;
-      };
-      audio.onerror = () => {
-        reject(new Error(`URL ${urlIdx} failed`));
-      };
+      audio.onended = () => { setIsPlaying(false); audioRef.current = null; };
+      audio.onerror = () => { reject(new Error(`URL ${urlIdx} failed`)); };
       audio.oncanplaythrough = () => {
         audioRef.current = audio;
-        audio.play().then(() => {
-          setIsPlaying(true);
-          resolve();
-        }).catch(reject);
+        audio.play().then(() => { setIsPlaying(true); resolve(); }).catch(reject);
       };
       audio.load();
     });
   };
 
-  const playAdhanSynthetic = () => {
+  const playAdhanSynthetic = useCallback(() => {
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
+      const ctx = getAudioCtx();
+      if (ctx.state === "suspended") { ctx.resume().catch(() => {}); }
       const playNote = (freq: number, startTime: number, dur: number, vol = 0.15) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -88,33 +115,26 @@ export function useAdhan() {
       seq.forEach(([freq, start, dur]) => playNote(freq, start, dur));
       setIsPlaying(true);
       setTimeout(() => setIsPlaying(false), 9500);
-    } catch {
-      // silent fail
-    }
-  };
+    } catch {}
+  }, []);
 
-  const playAdhan = async () => {
+  const playAdhan = useCallback(async () => {
     stopAdhan();
     if (!adhanEnabled) return;
-
+    unlockAudioContext();
     for (let i = 0; i < ADHAN_URLS.length; i++) {
-      try {
-        await tryPlayUrl(i);
-        return;
-      } catch {
-        continue;
-      }
+      try { await tryPlayUrl(i); return; } catch { continue; }
     }
     playAdhanSynthetic();
-  };
+  }, [adhanEnabled, stopAdhan, playAdhanSynthetic]);
 
-  const toggleAdhan = () => setAdhanEnabled((prev) => !prev);
+  const testAdhan = useCallback(() => {
+    unlockAudioContext();
+    stopAdhan();
+    playAdhanSynthetic();
+  }, [stopAdhan, playAdhanSynthetic]);
 
-  return {
-    adhanEnabled,
-    isPlaying,
-    toggleAdhan,
-    playAdhan,
-    stopAdhan,
-  };
+  const toggleAdhan = () => setAdhanEnabled(prev => !prev);
+
+  return { adhanEnabled, isPlaying, toggleAdhan, playAdhan, stopAdhan, testAdhan };
 }

@@ -22,7 +22,7 @@ export const PRAYER_ICONS: Record<TrackedPrayer, string> = {
 };
 
 function todayKey(): string {
-  return new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD in local TZ
+  return new Date().toLocaleDateString("sv-SE");
 }
 
 function dateKey(offsetDays: number): string {
@@ -39,10 +39,9 @@ function getStoredLog(key: string): DayLog {
   return emptyLog();
 }
 
-/** Public helper — get done count for any YYYY-MM-DD date string */
 export function getDoneCountForDate(dateStr: string): number {
   const log = getStoredLog(dateStr);
-  return TRACKED_PRAYERS.filter((p) => log[p] === "done").length;
+  return TRACKED_PRAYERS.filter(p => log[p] === "done").length;
 }
 
 function emptyLog(): DayLog {
@@ -53,16 +52,15 @@ function saveLog(key: string, log: DayLog) {
   localStorage.setItem(`prayer_log_${key}`, JSON.stringify(log));
 }
 
+// Simple binary toggle: null → done → null
 function nextStatus(s: PrayerStatus): PrayerStatus {
-  if (s === null) return "done";
-  if (s === "done") return "missed";
-  return null;
+  return s === "done" ? null : "done";
 }
 
 export interface WeekDay {
   key: string;
-  label: string;       // e.g. "Sn"
-  dayNum: number;      // day of month
+  label: string;
+  dayNum: number;
   isToday: boolean;
   log: DayLog;
   doneCount: number;
@@ -71,7 +69,7 @@ export interface WeekDay {
 export interface PrayerLogStats {
   streak: number;
   bestStreak: number;
-  weekCompletion: number; // 0-100
+  weekCompletion: number;
   todayDone: number;
 }
 
@@ -90,47 +88,18 @@ export function usePrayerLog() {
   const weekDays: WeekDay[] = useMemo(() => {
     const shortDays = ["Ah", "Is", "Sl", "Rb", "Km", "Ju", "Sa"];
     return Array.from({ length: 7 }, (_, i) => {
-      const offset = i - 6; // -6 to 0 (today = 0)
+      const offset = i - 6;
       const key = dateKey(offset);
       const d = new Date();
       d.setDate(d.getDate() + offset);
       const log = i === 6 ? today : getStoredLog(key);
       const doneCount = TRACKED_PRAYERS.filter(p => log[p] === "done").length;
-      return {
-        key,
-        label: shortDays[d.getDay()],
-        dayNum: d.getDate(),
-        isToday: offset === 0,
-        log,
-        doneCount,
-      };
+      return { key, label: shortDays[d.getDay()], dayNum: d.getDate(), isToday: offset === 0, log, doneCount };
     });
   }, [today]);
 
   const stats: PrayerLogStats = useMemo(() => {
-    // Current streak — count consecutive days (going back) with all 5 done
     let streak = 0;
-    let bestStreak = 0;
-    let tempStreak = 0;
-    for (let offset = 0; offset >= -30; offset--) {
-      const key = dateKey(offset);
-      const log = offset === 0 ? today : getStoredLog(key);
-      const done = TRACKED_PRAYERS.filter(p => log[p] === "done").length;
-      const allDone = done === TRACKED_PRAYERS.length;
-      if (allDone) {
-        if (tempStreak === 0 || offset === 0 || streak === tempStreak) {
-          tempStreak++;
-          streak = tempStreak;
-        }
-        bestStreak = Math.max(bestStreak, tempStreak);
-      } else {
-        if (offset === 0) tempStreak = 0;
-        else { bestStreak = Math.max(bestStreak, tempStreak); tempStreak = 0; }
-      }
-    }
-
-    // Recompute streak cleanly
-    streak = 0;
     for (let offset = 0; offset >= -30; offset--) {
       const key = dateKey(offset);
       const log = offset === 0 ? today : getStoredLog(key);
@@ -139,18 +108,14 @@ export function usePrayerLog() {
       else if (offset < 0) break;
     }
 
-    // Best streak (last 30 days)
-    bestStreak = 0;
-    let cur = 0;
+    let bestStreak = 0, cur = 0;
     for (let offset = -29; offset <= 0; offset++) {
       const key = dateKey(offset);
       const log = offset === 0 ? today : getStoredLog(key);
       const allDone = TRACKED_PRAYERS.every(p => log[p] === "done");
-      if (allDone) { cur++; bestStreak = Math.max(bestStreak, cur); }
-      else cur = 0;
+      if (allDone) { cur++; bestStreak = Math.max(bestStreak, cur); } else cur = 0;
     }
 
-    // Week completion (last 7 days, only prayers marked either done or missed count)
     let totalSlots = 0, doneSlots = 0;
     for (let offset = -6; offset <= 0; offset++) {
       const key = dateKey(offset);
@@ -161,7 +126,6 @@ export function usePrayerLog() {
     }
     const weekCompletion = totalSlots > 0 ? Math.round((doneSlots / totalSlots) * 100) : 0;
     const todayDone = TRACKED_PRAYERS.filter(p => today[p] === "done").length;
-
     return { streak, bestStreak, weekCompletion, todayDone };
   }, [today]);
 
