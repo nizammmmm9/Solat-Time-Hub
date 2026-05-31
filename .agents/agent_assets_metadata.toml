@@ -6,3 +6,9 @@ id = "WqaXB4kRMgkukEIEYXHc2"
 uri = "file://waktu-solat-app.tar.gz"
 type = "unspecified"
 title = "Waktu Solat Malaysia — Kod Sumber"
+
+[[outputs]]
+id = "2sKghvy66F_qnIHKgD9uu"
+uri = "file://waktu-solat-deploy.tar.gz"
+type = "unspecified"
+title = "Waktu Solat — Fail Deploy (tar.gz)"
